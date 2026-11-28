@@ -107,7 +107,7 @@ def _fetch(row, key):
             if r.status_code != 200:
                 log.warning("Cloudinary file %s could not be read (%s)", pid, r.status_code)
             return r.content if r.status_code == 200 else None
-        params = {"public_id": pid, "type": typ, "mode": "download", "timestamp": int(time.time())}
+        params = {"public_id": pid, "type": typ, "timestamp": int(time.time())}          # all of these are signed: send nothing else
         r = requests.get(f"https://api.cloudinary.com/v1_1/{cloud}/{kind}/download",
                          params={**params, "api_key": api_key, "signature": _sign(params, secret)}, timeout=60)
         if r.status_code == 200:
