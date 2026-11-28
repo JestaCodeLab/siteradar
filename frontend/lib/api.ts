@@ -233,6 +233,7 @@ export interface Me {
   support: { until: number; reason: string; mode: "view" | "edit" } | null;
   announcement: string | null;
   session_seconds_left?: number | null;
+  session_final?: boolean | null;          // the sign-in cannot be extended past this period
   access_seconds_left?: number | null;
 }
 

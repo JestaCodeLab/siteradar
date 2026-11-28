@@ -80,6 +80,7 @@ def blueprint(cfg):
             "workspace": own_view(accounts.public_workspace(g.ws, g.role)) if g.ws else None,
             "announcement": announcement(),
             "session_seconds_left": max(0, int(g.session["expires"] - time.time())) if g.user else None,
+            "session_final": sessions.final() if g.user else None,
             "access_seconds_left": max(0, int(g.session["access_expires"] - time.time())) if g.user else None,
             "support": {"until": g.impersonating["until"], "reason": g.impersonating["reason"], "mode": g.impersonating["mode"]}
             if g.impersonating else None,
@@ -363,7 +364,7 @@ def blueprint(cfg):
     @login_required
     def extend_session():
         """"Stay logged in": another full session period from now."""
-        return jsonify(session_seconds_left=sessions.extend())
+        return jsonify(session_seconds_left=sessions.extend(), session_final=sessions.final())
 
     @bp.post("/auth/refresh")
     def refresh_tokens():

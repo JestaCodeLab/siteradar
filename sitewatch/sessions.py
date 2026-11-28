@@ -27,7 +27,7 @@ log = logging.getLogger("sitewatch.sessions")
 ACCESS_COOKIE, REFRESH_COOKIE = "sr_access", "sr_refresh"
 REFRESH_PATH = "/api/auth"          # sign-in routes only: refresh and logout need it, nothing else should ever see it
 SESSION_SECONDS = int(float(os.environ.get("SESSION_MINUTES", "60")) * 60)        # a sign-in lasts this long unless the person chooses to stay
-MAX_SECONDS = max(SESSION_SECONDS, int(float(os.environ.get("SESSION_MAX_HOURS", "12")) * 3600))      # after this they sign in again
+MAX_SECONDS = max(SESSION_SECONDS, int(float(os.environ.get("SESSION_MAX_HOURS", "6")) * 3600))      # after this they sign in again
 ACCESS_SECONDS = int(float(os.environ.get("ACCESS_TOKEN_MINUTES", "15")) * 60)
 GRACE_SECONDS = 30          # how long the replaced pair is still understood: two tabs, or requests already on their way, are not a theft
 
@@ -135,6 +135,11 @@ def extend():
     db.exec("UPDATE sessions SET expires=? WHERE id=?", (expires, g.session["id"]))
     g.session["expires"] = expires
     return max(0, int(expires - now))
+
+
+def final():
+    """True once this period runs to the longest the sign-in may last: staying logged in can add nothing more."""
+    return g.session["expires"] >= g.session["hard_expires"]
 
 
 def _drop(sid):
